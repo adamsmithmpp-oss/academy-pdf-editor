@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AL-MEHRIA Computer Academy PDF Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&family=Noto+Naskh+Arabic&family=Gulzar&family=Amiri&family=Lateef&family=Scheherazade+New&family=Noto+Kufi+Arabic&family=Reem+Kufi&family=Aref+Ruqaa&family=Markazi+Text&family=Harmattan&family=Mada&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--ink:#14324a;--teal:#0f6e6a;--desk:#dfe6e8;--bar:#fff;--gold:#c8952c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:3px solid var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;align-items:center}
+.title{background:var(--ink);color:#fff}
+.title b{font:22px "Noto Nastaliq Urdu",serif;margin-inline-end:auto}
+button,select,label.btn,input[type=color]{font:14px "Segoe UI",Arial;padding:6px 10px;border:1px solid #b9c6cc;background:#fff;color:var(--ink);border-radius:5px;cursor:pointer;min-height:34px}
+button:hover,label.btn:hover{background:#e5f3f1;border-color:var(--teal)}
+#status{padding:4px 12px;font-size:13px}
+.page{background:#fff;color:#111;width:min(210mm,96vw);min-height:297mm;margin:16px auto;padding:18mm 15mm;box-shadow:0 2px 12px #0003;position:relative;outline:0;font:16px/2 Arial,"Noto Naskh Arabic";content-visibility:auto;contain-intrinsic-size:210mm 297mm}
+.page p{unicode-bidi:plaintext;text-align:start}
+.page img{max-width:100%}
+.page table{border-collapse:collapse;width:100%}.page td{border:1px solid #888;padding:3px 6px}
+.page.scan{padding:0;min-height:0}.page.scan>img{width:100%;display:block}
+.box{position:absolute;min-width:2px;line-height:1.2;white-space:pre;outline:0;unicode-bidi:plaintext}
+@media print{header{display:none}body{background:#fff}.page{margin:0;box-shadow:none;width:100%;content-visibility:visible;break-after:page}.box{border:0}}
+header{position:fixed;left:0;right:0;max-height:70vh;overflow:auto;transform:translateY(-105%);transition:transform .2s}
+header.show{transform:none}
+#tab{position:fixed;top:6px;left:8px;z-index:6;box-shadow:0 2px 8px #0004}
+header.show+#tab{display:none}
+#status{position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:5}
+main{padding:44px 0 40px}
+.page.scan{content-visibility:visible;container-type:inline-size;min-height:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.line{position:absolute;white-space:pre;line-height:1.15;unicode-bidi:plaintext;outline:0;cursor:text;transform-origin:0 0}
+.line.hid{color:transparent!important;caret-color:#000}.line.hid.ed,.line.hid:focus{color:#000!important;background:var(--bg,#fff)}
+.page.scan>img.added{position:absolute;top:30%;left:25%;width:40%}
+@media print{#tab,#status{display:none}main{padding:0}.line{outline:0}}
+.line:not(.ed),.line:not(.ed) *{color:transparent!important;caret-color:#000}
+#info{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:7;background:var(--ink);color:#fff;padding:4px 12px;border-radius:14px;font:13px Arial;white-space:nowrap}
+#info:empty{display:none}
+@media print{#info{display:none}}
+#brand{flex:1;text-align:center}#brand h1{margin:0;font:bold 34px/2 "Noto Nastaliq Urdu",serif}#brand h2{margin:0;font-size:24px;color:#ffd978}#brand p{margin:2px;font:19px/1.9 "Noto Nastaliq Urdu",Arial}
+@media(max-width:600px){#brand h1{font-size:23px}#brand h2{font-size:16px}#brand p{font-size:14px}}
+.pick.menu{pointer-events:auto;border:0;background:#fff;display:flex;gap:3px;padding:2px;box-shadow:0 2px 8px #0005;z-index:3}
+@media print{.pick{display:none!important}}
+</style>
+</head>
+<body>
+<header class="show">
+<div class="row title"><div id="brand"><h1>المہریہ کمپیوٹر اکیڈمی مخدوم پور پہوڑاں</h1><h2 dir="ltr">AL-MEHRIA Computer Academy Makhdumpur Pahoran — PDF Editor</h2><p>انسٹرکٹر: محمد کاشف اسماعیل (M Kashif Ismail) | فون: <bdi dir="ltr">0302-7822058</bdi></p><p>پرانا لاری اڈہ، میزان بینک والی گلی، مخدوم پور پہوڑاں</p></div><button id="pin">📌 ٹول بار فکس کریں</button><button id="hide">✕ چھپائیں</button><button id="lang">Keyboard: اردو</button></div>
+<div class="row">
+<label class="btn">📂 فائل کھولیں<input id="file" type="file" accept=".html,.htm,.doc,.pdf,.docx,.xlsx,.xls,.csv,.pptx,.txt" hidden></label>
+<label><input type="checkbox" id="keep" checked> PDF کا اصل ڈیزائن رکھیں</label>
+<input id="go" type="number" min="1" placeholder="صفحہ نمبر پر جائیں" style="width:140px;min-height:34px"><button id="new">نیا صفحہ</button>
+<label class="btn">🖼 تصویر<input id="pic" type="file" accept="image/*" hidden></label>
+<button id="box">متن کا ڈبہ</button><button id="table">جدول</button><button id="lock">🔓 ترمیم کھلی ہے</button><label class="btn">➕ فونٹ فائل<input id="addfont" type="file" accept=".ttf,.otf,.woff,.woff2" multiple hidden></label><input id="pt" type="number" min="4" max="200" step="0.5" placeholder="pt سائز" style="width:80px;min-height:34px">
+<button data-c="undo">↶</button><button data-c="redo">↷</button>
+<button onclick="ensureAll().then(()=>{say('پرنٹ تیار ہے۔');print()})">🖨 پرنٹ / PDF</button>
+<select id="out"><option value="">⬇ محفوظ کریں…</option><option value="doc">Word</option><option value="xlsx">Excel</option><option value="pptx">PowerPoint</option><option value="png">تصویر (موجودہ صفحہ)</option><option value="html">HTML</option></select>
+<select id="share"><option value="">📤 شیئر…</option><option value="doc">Word</option><option value="xlsx">Excel</option><option value="pptx">PowerPoint</option><option value="png">تصویر</option></select>
+<select id="google"><option value="">Google میں کھولیں…</option><option value="doc">Docs</option><option value="xlsx">Sheets</option><option value="pptx">Slides</option></select>
+</div>
+<div class="row">
+<select id="font"><option value="">فونٹ</option></select>
+<select id="size"><option value="">سائز</option><option value="2">10</option><option value="3">12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option><option value="7">36</option></select>
+<button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button><button data-c="strikeThrough"><s>S</s></button>
+<input type="color" id="color" title="رنگ">
+<button data-c="justifyRight">دائیں</button><button data-c="justifyCenter">درمیان</button><button data-c="justifyLeft">بائیں</button><button data-c="justifyFull">برابر</button>
+<button data-c="insertUnorderedList">• فہرست</button><button data-c="insertOrderedList">1. فہرست</button>
+</div>
+</header>
+<div id="info"></div>
+<button id="tab">☰ ٹول بار</button>
+<div id="status">فائل کھولیں یا لکھنا شروع کریں۔</div>
+<main id="doc"></main>
+<script>
+const $=s=>document.querySelector(s),doc=$('#doc'),say=t=>$('#status').textContent=t;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let current,range,urdu=true;
+function page(html='<p><br></p>',scan){const d=document.createElement('div');d.className='page'+(scan?' scan':'');d.innerHTML=html;d.contentEditable=!scan;d.onfocus=d.onclick=()=>current=d;doc.append(d);return current=d}
+page();current=doc.firstChild;
+function clean(h){const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,iframe,object,style').forEach(e=>e.remove());d.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))e.removeAttribute(a.name)}));return d.body.innerHTML}
+const paras=a=>a.map(t=>'<p dir="auto">'+(esc(t)||'<br>')+'</p>').join('');
+
+"Arial,Calibri,Cambria,Times New Roman,Verdana,Tahoma,Georgia,Courier New,Comic Sans MS,Segoe UI,Century Gothic,Garamond,Jameel Noori Nastaleeq,Alvi Nastaleeq,Noto Nastaliq Urdu,Noto Naskh Arabic,Gulzar,Amiri,Lateef,Scheherazade New,Noto Kufi Arabic,Reem Kufi,Aref Ruqaa,Markazi Text,Harmattan,Mada,Mehr Nastaliq Web,Nafees Nastaleeq,Nafees Web Naskh,Urdu Typesetting,Aptos,Arial Black,Arial Narrow,Book Antiqua,Bookman Old Style,Candara,Consolas,Constantia,Corbel,Franklin Gothic Medium,Impact,Lucida Sans,Palatino Linotype,Trebuchet MS".split(',').forEach(f=>$('#font').add(new Option(f,f)));
+
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&doc.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()});
+function cmd(c,v){if(range){getSelection().removeAllRanges();getSelection().addRange(range)}document.execCommand(c,false,v)}
+document.querySelectorAll('[data-c]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>cmd(b.dataset.c)});
+$('#font').onchange=e=>cmd('fontName',e.target.value);$('#size').onchange=e=>cmd('fontSize',e.target.value);$('#color').oninput=e=>cmd('foreColor',e.target.value);
+$('#go').onchange=e=>{const d=doc.children[e.target.value-1];if(d){d.scrollIntoView();current=d;draw(d)}};
+$('#new').onclick=()=>page().focus();
+$('#table').onclick=()=>cmd('insertHTML','<table>'+('<tr>'+'<td><br></td>'.repeat(3)+'</tr>').repeat(3)+'</table><p><br></p>');
+$('#box').onclick=()=>{const b=document.createElement('div');b.className='box';b.contentEditable=true;b.textContent='لکھیں';const r=current.getBoundingClientRect();b.style.top=Math.max(10,innerHeight/2-r.top)+'px';b.style.right='20%';b.title='جگہ بدلنے کے لیے Alt دبا کر کھینچیں';b.onpointerdown=e=>{if(!e.altKey)return;e.preventDefault();const x=e.clientX-b.offsetLeft,y=e.clientY-b.offsetTop;b.style.right='auto';onpointermove=m=>{b.style.left=m.clientX-x+'px';b.style.top=m.clientY-y+'px'};onpointerup=()=>onpointermove=null};current.append(b)};
+$('#pic').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.src=r.result;i.style.width='50%';if(current.classList.contains('scan')){i.className='added';drag(i)}current.append(i)};r.readAsDataURL(f);e.target.value=''};
+
+// Urdu phonetic keyboard
+const map={a:'ا',b:'ب',p:'پ',t:'ت',T:'ٹ',j:'ج',c:'چ',H:'ح',h:'ہ',K:'خ',k:'ک',d:'د',D:'ڈ',Z:'ذ',r:'ر',R:'ڑ',z:'ز',X:'ژ',s:'س',x:'ش',S:'ص',J:'ض',v:'ط',V:'ظ',e:'ع',G:'غ',f:'ف',q:'ق',g:'گ',l:'ل',m:'م',n:'ن',N:'ں',w:'و',o:'ہ',O:'ۃ',u:'ء',i:'ی',y:'ے',Y:'ۓ',A:'آ',W:'ؤ',I:'ئ',E:'ٰ',',':'،',';':'؛','?':'؟','.':'۔'};map.o='ہ';map.h='ھ';map.o='ہ';
+doc.addEventListener('beforeinput',e=>{if(urdu&&!e.target.dataset.lat&&e.inputType==='insertText'&&map[e.data]){e.preventDefault();document.execCommand('insertText',false,map[e.data])}});
+$('#lang').onclick=e=>{urdu=!urdu;e.target.textContent='Keyboard: '+(urdu?'اردو':'English')};
+
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();say('فائل کھل رہی ہے…');
+try{const buf=await f.arrayBuffer();doc.innerHTML='';active=null;$('#info').textContent='';
+if(ext==='pdf'){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const task=pdfjsLib.getDocument({data:buf});task.onPassword=give=>{const w=prompt('اس PDF کا پاس ورڈ لکھیں');if(w===null)task.destroy();else give(w)};const pdf=await task.promise;
+io.disconnect();if($('#keep').checked){const v=(await pdf.getPage(1)).getViewport({scale:1});for(let n=1;n<=pdf.numPages;n++){const d=page('',true);d.n=n;d.pdf=pdf;d.style.aspectRatio=v.width+' / '+v.height;io.observe(d)}}
+else for(let n=1;n<=pdf.numPages;n++){const t=await(await pdf.getPage(n)).getTextContent();let lines=[''];t.items.forEach(i=>{lines[lines.length-1]+=i.str;if(i.hasEOL)lines.push('')});page(paras(lines));say('صفحہ '+n+' / '+pdf.numPages)}}
+else if(ext==='docx')page(clean((await mammoth.convertToHtml({arrayBuffer:buf})).value));
+else if(['xlsx','xls','csv'].includes(ext)){const wb=ext==='csv'?XLSX.read(new TextDecoder().decode(buf),{type:'string'}):XLSX.read(buf);wb.SheetNames.forEach(n=>page(clean(XLSX.utils.sheet_to_html(wb.Sheets[n]))))}
+else if(ext==='pptx'){const z=await JSZip.loadAsync(buf);const s=Object.keys(z.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>a.match(/\d+/)-b.match(/\d+/));
+for(const n of s){const x=new DOMParser().parseFromString(await z.file(n).async('string'),'text/xml');page(paras([...x.getElementsByTagName('a:p')].map(p=>p.textContent)))}}
+else{const x=new TextDecoder().decode(buf).replace(/^\uFEFF/,'');if(['html','htm','doc'].includes(ext)){if(!x.trim().startsWith('<'))throw Error('پرانی Word فائل کو Word میں .docx کے طور پر محفوظ کریں');page(clean(x))}else page(paras(x.split(/\r?\n/)))}
+if(!doc.firstChild)page();current=doc.firstChild;lockAll();say(f.name+' کھل گئی۔ صفحات: '+doc.children.length)}
+catch(err){if(!doc.firstChild)page();say('فائل نہیں کھلی: '+err.message+' — انٹرنیٹ اور فائل چیک کریں۔')}e.target.value=''};
+
+async function addLines(d,p,ink){const v=p.getViewport({scale:1}),t=await p.getTextContent(),L=[],mc=document.createElement('canvas').getContext('2d');let l;
+d.pdfPage=p;d.hasInk=ink.length>0;d.dataset.pw=v.width;
+for(const i of t.items){if(!i.str){if(i.hasEOL)l=null;continue}const m=pdfjsLib.Util.transform(v.transform,i.transform),x=m[4],y=m[5],h=Math.hypot(m[2],m[3]);
+if(l&&l.f===i.fontName&&Math.abs(y-l.y)<h*.4&&x-l.end<h*1.5&&x>l.x-h){l.s+=i.str;l.end=Math.max(l.end,x+i.width)}else L.push(l={x,y,h,s:i.str,end:x+i.width,f:i.fontName,fam:(t.styles[i.fontName]||{}).fontFamily||'sans-serif'});if(i.hasEOL)l=null}
+const ol=await p.getOperatorList(),own={};let cur;ol.fnArray.forEach((op,i)=>{if(op===pdfjsLib.OPS.setFont)cur=ol.argsArray[i][0];else if(op===pdfjsLib.OPS.showText)for(const q of ol.argsArray[i][0])if(q&&q.unicode!==undefined&&q.unicode.trim()){if(own[cur]!==false)own[cur]=q.unicode===q.fontChar}});
+for(const o of L){if(!o.s.trim())continue;let name='';try{name=p.commonObjs.get(o.f).name.replace(/^[A-Z]{6}\+/,'')}catch(x){}
+const bold=/bold|black/i.test(name)?'bold':'normal',it=/italic|oblique/i.test(name)?'italic':'normal';
+const base=name.split(/[-,]/)[0].replace(/(PSMT|PS|MT)$/,''),spaced=base.replace(/([a-z])([A-Z])/g,'$1 $2');
+let e_fam;const word=base.replace(/(Sans|Serif|Mono|New|Roman)/g,' $1').trim(),kind=/courier|mono|consol/i.test(name)?'"Courier New",monospace':/times|garamond|cambria|georgia|roman|serif/i.test(name)&&!/sans/i.test(name)?'"Times New Roman",serif':/helvetica|arial/i.test(name)?'Arial,sans-serif':o.fam;
+const fam=(base?'"'+spaced+'","'+word+'","'+base+'",':'')+kind+',"Noto Naskh Arabic"';
+const embedded=own[o.f]&&!/[\u0600-\u06FF]/.test(o.s);if(embedded)e_fam='"'+o.f+'",'+fam;else e_fam=fam;mc.font=it+' '+bold+' 100px '+e_fam;const tm=mc.measureText(o.s),up=tm.fontBoundingBoxAscent||90,down=tm.fontBoundingBoxDescent||25,base1=((115-up-down)/2+up)/100;
+const e=makeBox(d,'line',o.x/v.width*100,(o.y-o.h*base1)/v.height*100,o.s),w=o.end-o.x;
+Object.assign(e.style,{fontSize:o.h/v.width*100+'cqw',minWidth:w/v.width*100+'%',fontFamily:e_fam,fontWeight:embedded?'normal':bold,fontStyle:it});
+const k=w/(mc.measureText(o.s).width*o.h/100);if(k>.6&&k<1.5)e.style.transform='scaleX('+k+')';
+let best,bd=1e9;for(const q of ink){const dx=Math.abs(q[0]-o.x/v.width)+Math.abs(q[1]-o.y/v.height)*4;if(dx<bd){bd=dx;best=q[2]}}e.style.color=typeof best==='string'?best:'#000';
+e.dataset.font=spaced||o.fam;e.dataset.pt=Math.round(o.h*2)/2;e.dataset.lat=/[A-Za-z]/.test(o.s)&&!/[\u0600-\u06FF]/.test(o.s)?1:'';
+const ar=/[\u0600-\u06FF]/.test(o.s);e.rect=[o.x/v.width,(o.y-o.h*(ar?1.15:.98))/v.height,w/v.width,o.h*(ar?1.75:1.28)/v.height]}
+d.pics=await findPics(p,v)}
+async function findPics(p,v){const{fnArray:f,argsArray:a}=await p.getOperatorList(),O=pdfjsLib.OPS,T=pdfjsLib.Util.transform,out=[],st=[];let m=v.transform;
+f.forEach((op,i)=>{if(op===O.save)st.push(m);else if(op===O.restore)m=st.pop()||m;else if(op===O.transform)m=T(m,a[i]);else if(op===O.paintFormXObjectBegin){st.push(m);if(a[i][0])m=T(m,a[i][0])}else if(op===O.paintFormXObjectEnd)m=st.pop()||m;
+else if(op===O.paintImageXObject||op===O.paintInlineImageXObject){const q=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]),X=q.map(z=>z[0]),Y=q.map(z=>z[1]),x=Math.min(...X)/v.width,y=Math.min(...Y)/v.height,w=Math.max(...X)/v.width-x,h=Math.max(...Y)/v.height-y;if(w*h<.85)out.push({x,y,w,h})}});return out}
+function makeBox(d,cls,x,y,text){const e=document.createElement('div');e.className=cls;e.contentEditable=true;e.dir='auto';e.textContent=text;e.style.left=x+'%';e.style.top=y+'%';d.append(e);return e}
+async function cleanPage(d){const p=d.pdfPage,v=p.getViewport({scale:1.3}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;const g=c.getContext('2d');g.fillText=g.strokeText=()=>{};await p.render({canvasContext:g,viewport:v}).promise;return c}
+let queue=Promise.resolve();
+async function pageCanvas(d){const im=d.querySelector('img:not(.added)');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return{im,c,g}}
+function commonColour(g,X,Y,W,H){const a=g.getImageData(X,Y,W,H).data,n={};let best,top=0;for(let i=0;i<a.length;i+=4){const k=(a[i]>>3)+','+(a[i+1]>>3)+','+(a[i+2]>>3),o=n[k]||(n[k]={c:0,rgb:[a[i],a[i+1],a[i+2]]});if(++o.c>top){top=o.c;best=o.rgb}}return'rgb('+best+')'}
+function erase(e){const d=e.parentNode;e.classList.add('ed');queue=queue.then(async()=>{d.clean=d.clean||await cleanPage(d);const{im,c,g}=await pageCanvas(d);const[x,y,w,h]=e.rect,X=Math.max(0,Math.floor(x*c.width-2)),Y=Math.max(0,Math.floor(y*c.height)),W=Math.ceil(w*c.width+4),H=Math.ceil(h*c.height);
+const old=g.getImageData(X,Y,W,H),fill=commonColour(g,X,Y,W,H);if(d.hasInk)g.drawImage(d.clean,X,Y,W,H,X,Y,W,H);const now=g.getImageData(X,Y,W,H).data;let diff=0;for(let i=0;i<now.length;i+=4)if(Math.abs(now[i]-old.data[i])+Math.abs(now[i+1]-old.data[i+1])+Math.abs(now[i+2]-old.data[i+2])>60)diff++;
+if(diff<W*H*.02){g.fillStyle=fill;g.fillRect(X,Y,W,H)}im.src=c.toDataURL('image/png');await im.decode();e.undo={X,Y,old}}).catch(x=>say('سطر تبدیل نہیں ہوئی: '+x.message))}
+const state=t=>t.textContent+'|'+t.style.cssText+'|'+t.className.replace(' ed','')+'|'+t.querySelectorAll('*').length;
+doc.addEventListener('focusin',e=>{const t=e.target;if(locked||!t.classList.contains('line')||t.classList.contains('ed'))return;t.orig=state(t);erase(t)});
+doc.addEventListener('focusout',e=>{const t=e.target;if(!t.classList.contains('line')||state(t)!==t.orig)return;t.classList.remove('ed');const d=t.parentNode;queue=queue.then(async()=>{if(!t.undo)return;const{im,c,g}=await pageCanvas(d);g.putImageData(t.undo.old,t.undo.X,t.undo.Y);im.src=c.toDataURL('image/png');t.undo=null})});
+doc.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('line')&&!t.classList.contains('ed'))erase(t)});
+let active,locked=false;
+doc.addEventListener('focusin',e=>{const t=e.target;if(!t.matches('.line,.box'))return;active=t;const pt=t.dataset.pt||'';$('#pt').value=pt;$('#info').textContent='فونٹ: '+(t.dataset.font||'—')+'  |  سائز: '+(pt||'—')+' pt'});
+function lockAll(){doc.querySelectorAll('.line,.box,.page:not(.scan)').forEach(e=>e.contentEditable=!locked)}
+$('#lock').onclick=e=>{locked=!locked;e.target.textContent=locked?'🔒 فائل لاک ہے':'🔓 ترمیم کھلی ہے';lockAll()};
+$('#pt').onchange=e=>{const t=active,n=+e.target.value;if(locked||!t||!n)return;t.style.fontSize=n/t.parentNode.dataset.pw*100+'cqw';t.dataset.pt=n;t.dispatchEvent(new Event('input',{bubbles:true}))};
+$('#font').addEventListener('change',e=>{if(active&&!locked){active.dataset.font=e.target.value;$('#info').textContent='فونٹ: '+e.target.value+'  |  سائز: '+(active.dataset.pt||'—')+' pt'}});
+$('#addfont').onchange=async e=>{for(const f of e.target.files)try{const n=f.name.replace(/\.\w+$/,''),ff=new FontFace(n,await f.arrayBuffer());await ff.load();document.fonts.add(ff);$('#font').add(new Option(n,n));say(n+' فونٹ شامل ہو گیا۔')}catch(x){say('فونٹ شامل نہیں ہوا: '+f.name)}};
+doc.addEventListener('click',e=>{const d=e.target.closest('.page.scan');if(picking||locked||!d||!(e.target===d||e.target.tagName==='IMG'&&!e.target.classList.contains('added')))return;const a=document.activeElement;if(a&&a.classList.contains('box')&&!a.textContent){a.remove();return}const r=d.getBoundingClientRect();const b=makeBox(d,'box',(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100,'');b.style.fontSize='2cqw';const dist=l=>Math.abs(l.offsetTop-b.offsetTop)*3+Math.abs(l.offsetLeft-b.offsetLeft),m=[...d.querySelectorAll('.line')].sort((p,q)=>dist(p)-dist(q))[0];if(m){for(const k of ['fontSize','fontFamily','fontWeight','fontStyle','color'])b.style[k]=m.style[k];b.dataset.pt=m.dataset.pt;b.dataset.font=m.dataset.font}drag(b);b.focus()});
+function drag(b){b.onpointerdown=e=>{if(!e.altKey)return;e.preventDefault();const x=e.clientX-b.offsetLeft,y=e.clientY-b.offsetTop;b.style.right='auto';onpointermove=m=>{b.style.left=m.clientX-x+'px';b.style.top=m.clientY-y+'px'};onpointerup=()=>onpointermove=null}}
+let pinned=false;const bar=$('header'),show=v=>bar.classList.toggle('show',v);
+$('#tab').onclick=()=>show(true);$('#hide').onclick=()=>{pinned=false;$('#pin').textContent='📌 ٹول بار فکس کریں';show(false);document.querySelector('main').style.paddingTop=''};
+$('#pin').onclick=e=>{pinned=!pinned;e.target.textContent=pinned?'📌 فکس ہے (ہٹائیں)':'📌 ٹول بار فکس کریں';document.querySelector('main').style.paddingTop=pinned?bar.offsetHeight+'px':''};
+doc.addEventListener('pointerdown',()=>{if(!pinned)show(false)});
+const bodyOf=p=>p.classList.contains('scan')?paras([...p.querySelectorAll('.line,.box')].map(e=>e.textContent))+[...p.querySelectorAll('img.added')].map(i=>'<img width="300" src="'+i.src+'">').join(''):p.innerHTML;
+let chain=Promise.resolve();
+function draw(d){if(!d.pdf)return Promise.resolve();if(d.done)return d.done;return d.done=chain=chain.then(async()=>{if(!d.isConnected)return;const p=await d.pdf.getPage(d.n),v=p.getViewport({scale:1.3}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;const g=c.getContext('2d'),ink=[],ft=g.fillText;
+g.fillText=function(t,x,y,...z){const q=this.getTransform().transformPoint({x,y});ink.push([q.x/c.width,q.y/c.height,this.fillStyle]);return ft.call(this,t,x,y,...z)};await p.render({canvasContext:g,viewport:v}).promise;
+const im=new Image();im.src=c.toDataURL('image/jpeg',.85);d.style.aspectRatio=v.width+' / '+v.height;d.prepend(im);await addLines(d,p,ink);lockAll()}).catch(x=>{d.done=null;say('صفحہ '+d.n+' نہیں کھلا: '+x.message)})}
+const io=new IntersectionObserver(a=>a.forEach(e=>{if(e.isIntersecting)draw(e.target)}),{rootMargin:'800px'});
+async function ensureAll(){const a=[...doc.children];for(let i=0;i<a.length;i++){if(a[i].pdf){say('صفحات تیار ہو رہے ہیں: '+(i+1)+' / '+a.length);await draw(a[i])}}}
+const full=()=>'<html><head><meta charset="utf-8"><style>td{border:1px solid #888}p{unicode-bidi:plaintext}img{max-width:100%}</style></head><body dir="rtl">'+[...doc.children].map(bodyOf).join('<br style="page-break-before:always">')+'</body></html>';
+async function make(type){if(type==='png')await draw(current);else await ensureAll();say('فائل تیار ہو رہی ہے…');
+if(type==='doc')return new File(['\ufeff'+full()],'document.doc',{type:'application/msword'});
+if(type==='html')return new File([full()],'document.html',{type:'text/html'});
+if(type==='png'){const c=await html2canvas(current,{scale:2});const b=await new Promise(r=>c.toBlob(r));return new File([b],'page.png',{type:'image/png'})}
+if(type==='xlsx'){const wb=XLSX.utils.book_new();[...doc.children].forEach((p,i)=>{const rows=[...p.querySelectorAll('tr,p,li,h1,h2,h3,.box,.line')].filter(e=>e.tagName==='TR'||!e.closest('table')).map(e=>e.tagName==='TR'?[...e.cells].map(c=>c.textContent):[e.textContent]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Page '+(i+1))});return new File([XLSX.write(wb,{type:'array',bookType:'xlsx'})],'document.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const pp=new PptxGenJS();for(const p of doc.children){const s=pp.addSlide();if(p.classList.contains('scan')){const c=await html2canvas(p);s.addImage({data:c.toDataURL('image/jpeg'),x:2.5,y:0,w:5,h:5.6,sizing:{type:'contain',w:5,h:5.6}})}else s.addText(p.innerText||' ',{x:.4,y:.3,w:9.2,h:5,fontSize:16,fit:'shrink',rtlMode:/[\u0600-\u06FF]/.test(p.innerText),align:/[\u0600-\u06FF]/.test(p.innerText)?'right':'left'})}
+return new File([await pp.write({outputType:'blob'})],'document.pptx',{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})}
+function save(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();say(f.name+' محفوظ ہو گئی۔')}
+async function act(sel,fn){const t=sel.value;sel.value='';if(!t)return;try{await fn(await make(t))}catch(e){say('کام مکمل نہیں ہوا: '+e.message)}}
+$('#out').onchange=e=>act(e.target,save);
+$('#share').onchange=e=>act(e.target,async f=>{if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});say('شیئر مینو کھولا گیا۔');return}catch(x){}}save(f);say('فائل ڈاؤن لوڈ ہو گئی۔ اسے WhatsApp یا ای میل میں منسلک کر دیں۔')});
+$('#google').onchange=e=>act(e.target,f=>{save(f);open('https://drive.google.com/drive/my-drive','_blank');say('Drive میں '+f.name+' کو اپ لوڈ کریں، پھر اسے Docs / Sheets / Slides سے کھولیں۔')});
+onbeforeunload=e=>e.preventDefault();
+</script>
+<style>
+#logo{height:44px;display:none}
+.page{overflow:hidden}
+.wm{position:absolute;inset:0;pointer-events:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;align-content:space-around;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wm>*{transform:rotate(-35deg);font:bold 26px Arial,"Noto Naskh Arabic";color:#555}
+.wm.full>*{font-size:64px}
+.wm.corner{align-content:flex-end;justify-content:flex-end;padding:30px}.wm.corner>*{transform:none}
+.hd,.ft{position:absolute;left:5%;right:5%;text-align:center;font:13px Arial,"Noto Naskh Arabic";color:#222;pointer-events:none}
+.hd{top:6px}.ft{bottom:6px}
+img.sel{outline:2px dashed var(--teal)}
+.pick{position:absolute;border:2px dashed #c00;background:#c001;pointer-events:none}
+.page .wa1,.wa1 *{color:#c8952c!important;text-shadow:1px 1px #7a5300,3px 3px 4px #0006}
+.page .wa2,.wa2 *{color:#fff!important;text-shadow:-1px -1px #0f6e6a,1px -1px #0f6e6a,-1px 1px #0f6e6a,1px 1px #0f6e6a,3px 3px #0004}
+.page .wa3,.wa3 *{color:#e63946!important;text-shadow:1px 1px #9d1c27,2px 2px #9d1c27,3px 3px #9d1c27,4px 4px 5px #0006}
+.page .wa4,.wa4 *{color:#1d4ed8!important;text-shadow:0 0 6px #60a5fa,0 0 12px #60a5fa}
+</style>
+<script>
+const row=document.createElement('div');row.className='row';
+row.innerHTML=`<label class="btn">🏫 لوگو<input id="lg" type="file" accept="image/*" hidden></label>
+<select id="wa"><option value="">✨ ورڈ آرٹ…</option><option value="wa1">سنہری</option><option value="wa2">آؤٹ لائن</option><option value="wa3">تھری ڈی</option><option value="wa4">چمک</option><option value="none">ختم کریں</option></select>
+<input id="wt" placeholder="واٹر مارک متن" style="width:130px"><label class="btn">واٹر مارک تصویر<input id="wi" type="file" accept="image/*" hidden></label>
+<select id="wl"><option value="full">پورا صفحہ</option><option value="tile">جگہ جگہ</option><option value="corner">چھوٹا کونے میں</option></select>
+<label>گہرائی<input id="wo" type="range" min="5" max="80" value="18"></label><button id="wadd">لگائیں</button><button id="wdel">ہٹائیں</button>
+<input id="hh" placeholder="ہیڈر" style="width:120px"><input id="ff" placeholder="فوٹر" style="width:120px"><label><input type="checkbox" id="pn">صفحہ نمبر</label><button id="hf">ہیڈر/فوٹر لگائیں</button><button id="hfx">ختم</button>
+<button id="pk">✂ حصہ منتخب کریں</button><button data-a="clone">کلون</button><button data-a="erase">مٹائیں</button><label class="btn">تصویر بدلیں<input id="rp" type="file" accept="image/*" hidden></label><button data-a="big">＋</button><button data-a="small">－</button>`;
+$('header').append(row);
+const read=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
+const pages=()=>[...doc.querySelectorAll('.page')];
+const logo=new Image();logo.id='logo';$('.title').prepend(logo);
+const setLogo=src=>{if(src){logo.src=src;logo.style.display='block'}};
+try{setLogo(localStorage.getItem('logo'))}catch(e){}
+$('#lg').onchange=async e=>{if(!e.target.files[0])return;const src=await read(e.target.files[0]);setLogo(src);try{localStorage.setItem('logo',src)}catch(x){}};
+$('#wa').onchange=e=>{const v=e.target.value;e.target.value='';if(!v||locked)return;let t=active&&active.isConnected?active:null;if(!t){if(v==='none')return;t=makeBox(current,'box',20,20,$('#wt').value||'ورڈ آرٹ');t.style.fontSize='36px';drag(t);active=t}t.classList.remove('wa1','wa2','wa3','wa4');if(v!=='none')t.classList.add(v);t.dispatchEvent(new Event('input',{bubbles:true}))};
+let wimg='';$('#wi').onchange=async e=>{if(e.target.files[0]){wimg=await read(e.target.files[0]);say('تصویر چن لی گئی، اب "لگائیں" دبائیں۔')}};
+const del=s=>doc.querySelectorAll(s).forEach(e=>e.remove());
+$('#wdel').onclick=()=>{if(!locked){del('.wm');wimg=''}};
+$('#wadd').onclick=()=>{const text=$('#wt').value;if(locked||!(text||wimg))return;del('.wm');const l=$('#wl').value;
+for(const p of pages()){const w=document.createElement('div');w.className='wm '+l;w.contentEditable=false;w.style.opacity=$('#wo').value/100;
+for(let i=0;i<(l==='tile'?12:1);i++){let n;if(wimg){n=new Image();n.src=wimg;n.style.width=l==='full'?'70%':l==='tile'?'18%':'90px'}else{n=document.createElement('span');n.textContent=text}w.append(n)}p.append(w)}};
+$('#hfx').onclick=()=>{if(!locked)del('.hd,.ft')};
+$('#hf').onclick=()=>{if(locked)return;del('.hd,.ft');pages().forEach((p,i)=>{for(const[c,t]of[['hd',$('#hh').value],['ft',[$('#ff').value,$('#pn').checked?String(i+1):''].filter(Boolean).join('  |  ')]]){if(!t)continue;const d=document.createElement('div');d.className=c;d.contentEditable=false;d.textContent=t;p.append(d)}})};
+let sel,area,picking=false;
+doc.addEventListener('click',e=>{if(picking||!e.target.matches('img')||e.target.closest('.wm'))return;const own=e.target.classList.contains('added')||!e.target.closest('.scan');if(sel)sel.classList.remove('sel');sel=own?e.target:null;if(sel){sel.classList.add('sel');area=null;del('.pick')}},true);
+$('#pk').onclick=()=>{picking=true;say('صفحے پر ماؤس دبا کر حصہ منتخب کریں۔')};
+doc.addEventListener('pointerdown',e=>{const d=e.target.closest('.page.scan');if(!picking||!d)return;e.preventDefault();del('.pick');const r=d.getBoundingClientRect(),f=ev=>[(ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.height],a=f(e),m=document.createElement('div');m.className='pick';d.append(m);
+const move=ev=>{const b=f(ev);area={d,x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])};Object.assign(m.style,{left:area.x*100+'%',top:area.y*100+'%',width:area.w*100+'%',height:area.h*100+'%'})};
+addEventListener('pointermove',move);addEventListener('pointerup',()=>{removeEventListener('pointermove',move);setTimeout(()=>picking=false,50)},{once:true})});
+function put(d,src,a){const i=new Image();i.src=src;i.className='added';Object.assign(i.style,{left:a.x*100+'%',top:a.y*100+'%',width:a.w*100+'%'});drag(i);d.append(i);return i}
+async function region(erase){const{d,x,y,w,h}=area,im=d.querySelector('img:not(.added)');await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);const X=x*c.width,Y=y*c.height,W=Math.max(1,w*c.width),H=Math.max(1,h*c.height);
+if(erase){const q=g.getImageData(Math.max(0,X-4),Math.max(0,Y-4),1,1).data;g.fillStyle=`rgb(${q[0]},${q[1]},${q[2]})`;g.fillRect(X-2,Y-2,W+4,H+4);im.src=c.toDataURL("image/png");return}
+const o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(c,X,Y,W,H,0,0,W,H);return o.toDataURL()}
+row.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;if(locked)return;
+if(area&&area.d.isConnected&&area.w){if(a==='erase'){await region(true)}else if(a==='clone'){put(area.d,await region(),{...area,y:area.y+.03,x:area.x+.03});say('کلون بن گیا۔ Alt دبا کر کھینچیں۔')}area=null;del('.pick')}
+else if(sel&&sel.isConnected){if(a==='erase')sel.remove();else if(a==='clone'){const n=sel.cloneNode();n.classList.remove('sel');if(n.classList.contains('added')){n.style.left=sel.offsetLeft+20+'px';n.style.top=sel.offsetTop+20+'px';drag(n)}sel.after(n)}else sel.style.width=sel.offsetWidth*(a==='big'?1.1:.9)+'px'}});
+$('#rp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||locked)return;const src=await read(f);if(area&&area.d.isConnected&&area.w){const a=area;await region(true);put(a.d,src,a).style.height=a.h*100+'%';del('.pick');area=null}else if(sel&&sel.isConnected)sel.src=src;else say('پہلے تصویر پر کلک کریں یا حصہ منتخب کریں۔')};
+function findObject(im,px,py){const c=document.createElement('canvas'),W=c.width=im.naturalWidth,H=c.height=im.naturalHeight,g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const a=g.getImageData(0,0,W,H).data,bg=commonColour(g,0,0,W,H).match(/\d+/g).map(Number);
+const ink=(x,y)=>{const i=(y*W+x)*4;return Math.abs(a[i]-bg[0])+Math.abs(a[i+1]-bg[1])+Math.abs(a[i+2]-bg[2])>36};let start;
+for(let r=0;r<9&&!start;r++)for(let y=py-r;y<=py+r&&!start;y++)for(let x=px-r;x<=px+r;x++)if(x>=0&&y>=0&&x<W&&y<H&&ink(x,y)){start=[x,y];break}
+if(!start)return;const seen=new Uint8Array(W*H),st=[start];let [x0,y0]=start,x1=x0,y1=y0;seen[y0*W+x0]=1;
+while(st.length){const[x,y]=st.pop();if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H&&!seen[Y*W+X]&&ink(X,Y)){seen[Y*W+X]=1;st.push([X,Y])}}}
+const q={x:(x0-2)/W,y:(y0-2)/H,w:(x1-x0+5)/W,h:(y1-y0+5)/H};return q.w*q.h<.6?q:undefined}
+function mark(d,q){del('.pick');area={d,...q};const m=document.createElement('div');m.className='pick';m.contentEditable=false;Object.assign(m.style,{left:q.x*100+'%',top:q.y*100+'%',width:q.w*100+'%',height:q.h*100+'%'});d.append(m);
+const menu=document.createElement('div');menu.className='pick menu';menu.style.left=Math.min(q.x,.6)*100+'%';menu.style.top=(q.y>.06?q.y-.045:q.y+q.h+.005)*100+'%';
+for(const[t,f]of[['🔁 بدلیں',()=>$('#rp').click()],['🗑 مٹائیں',()=>row.querySelector('[data-a=erase]').click()],['⧉ کلون',()=>row.querySelector('[data-a=clone]').click()],['✕',()=>{area=null;del('.pick')}]]){const b=document.createElement('button');b.textContent=t;b.onclick=ev=>{ev.stopPropagation();f()};menu.append(b)}d.append(menu)}
+doc.addEventListener('click',e=>{const d=e.target.closest('.page.scan');if(picking||locked||!d||!e.target.matches('img:not(.added)')||e.target.closest('.wm'))return;const r=d.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,im=e.target;
+const q=(d.pics||[]).find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h)||findObject(im,Math.floor(x*im.naturalWidth),Math.floor(y*im.naturalHeight));del('.pick');if(!q){area=null;return}e.stopPropagation();document.activeElement.blur();mark(d,q);say('چیز منتخب ہے: بدلیں، مٹائیں یا کلون کریں۔')},true);
+addEventListener('keydown',async e=>{if((e.key==='Delete'||e.key==='Backspace')&&area&&!locked&&document.activeElement===document.body){e.preventDefault();await queue;await region(true);area.d.pics=area.d.pics.filter(q=>q.x!==area.x||q.y!==area.y);area=null;del('.pick')}});
+const ob=document.createElement('button');ob.textContent='📖 OCR: تمام صفحات';row.append(ob);
+ob.onclick=async()=>{if(locked)return;const list=pages().filter(d=>d.pdf&&!d.ocr);if(!list.length)return say('پہلے "اصل ڈیزائن رکھیں" کے ساتھ PDF کھولیں (یا تمام صفحات پہلے ہی پڑھے جا چکے ہیں)۔');
+ob.disabled=true;let n=0,added=0,w;say('OCR شروع ہو رہا ہے…');
+try{if(!window.Tesseract)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=()=>{t.remove();no(Error('انٹرنیٹ چیک کریں'))};document.head.append(t)});
+w=await Tesseract.createWorker(['eng','urd']);
+for(const d of list){if(!d.isConnected||locked)break;say('OCR: صفحہ '+(++n)+' / '+list.length);await draw(d);
+const v=d.pdfPage.getViewport({scale:2.5}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await d.pdfPage.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+const{data}=await w.recognize(c),old=[...d.querySelectorAll('.line')].map(e=>e.rect);
+for(const l of data.lines){const t=l.text.trim(),b=l.bbox;if(!t||l.confidence<30)continue;const x=b.x0/c.width,y=b.y0/c.height,W=(b.x1-b.x0)/c.width,H=(b.y1-b.y0)/c.height,cy=y+H/2;
+if(old.some(q=>q&&cy>q[1]&&cy<q[1]+q[3]&&x<q[0]+q[2]&&x+W>q[0]))continue;
+const e=makeBox(d,'line',x*100,y*100,t),px=(b.y1-b.y0)*.8/c.width;
+Object.assign(e.style,{fontSize:px*100+'cqw',minWidth:W*100+'%',color:'#000',fontFamily:'Arial,"Noto Naskh Arabic"'});e.rect=[x,y,W,H];e.dataset.font='Arial';e.dataset.pt=Math.round(px*d.dataset.pw);e.dataset.lat=/[\u0600-\u06FF]/.test(t)?'':1;added++}
+d.ocr=true}
+say('OCR مکمل: '+n+' صفحات، '+added+' نئی سطریں۔ غلط الفاظ خود درست کریں۔')}
+catch(x){say('OCR نہیں ہوا: '+(x.message||x))}
+finally{if(w)await w.terminate();ob.disabled=false}};
+</script>
+<style>
+#pbtn{position:fixed;top:6px;left:100px;z-index:6;box-shadow:0 2px 8px #0004}
+header.show~#pbtn{display:none}
+#panel{position:fixed;top:0;right:0;bottom:0;width:250px;z-index:9;background:#fff;border-left:3px solid var(--gold);box-shadow:-3px 0 12px #0003;display:none;flex-direction:column;gap:5px;padding:8px;overflow:auto}
+#panel.open{display:flex}#panel .r{display:flex;gap:4px;flex-wrap:wrap;align-items:center}#panel input{width:64px;min-height:32px}
+#plist{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}#plist button{padding:4px 0}#plist .cur{background:var(--teal);color:#fff}
+@media print{#panel,#pbtn{display:none!important}}
+</style>
+<button id="pbtn">📑 صفحات</button>
+<div id="panel"><div class="r"><b>صفحات کا انتظام</b><button id="pclose">✕</button></div>
+<div class="r">صفحہ <b id="pcur">1</b> / <b id="ptot">1</b></div>
+<div class="r"><button id="pup">⬆ اوپر</button><button id="pdn">⬇ نیچے</button></div>
+<div class="r"><input id="pto" type="number" min="1" placeholder="نمبر"><button id="pmv">اس نمبر پر منتقل</button></div>
+<div class="r"><button id="pdup">⧉ نقل</button><button id="pdel">🗑 صفحہ حذف</button></div>
+<hr><div class="r"><button id="pone">⬇ یہ صفحہ PDF</button></div>
+<div class="r">از<input id="pa" type="number" min="1">تک<input id="pb" type="number" min="1"><button id="prange">⬇ PDF</button></div>
+<div class="r"><button id="pall">⬇ پورا PDF (Ctrl+S)</button></div>
+<div class="r" style="font-size:12px">ترتیب بدلنے کے بعد ہیڈر/فوٹر کے صفحہ نمبر دوبارہ "لگائیں" کریں۔</div>
+<div id="plist"></div></div>
+<script>
+const P=$('#panel');$('#pbtn').onclick=()=>{P.classList.toggle('open');refresh()};$('#pclose').onclick=()=>P.classList.remove('open');
+const idx=()=>[...doc.children].indexOf(current);
+function refresh(){const n=doc.children.length,i=idx();$('#ptot').textContent=n;$('#pcur').textContent=i+1;const L=$('#plist');if(L.children.length!==n){L.textContent='';for(let k=0;k<n;k++){const b=document.createElement('button');b.textContent=k+1;b.onclick=()=>go(k);L.append(b)}}[...L.querySelectorAll('.cur')].forEach(b=>b.classList.remove('cur'));if(L.children[i])L.children[i].classList.add('cur')}
+function go(k){const d=doc.children[k];if(!d)return;current=d;d.scrollIntoView();draw(d);refresh()}
+function mv(from,to){const a=[...doc.children],d=a[from];if(!d||to<0||to>=a.length||from===to)return;const ref=a[to];if(to>from)ref.after(d);else ref.before(d);current=d;d.scrollIntoView();refresh()}
+$('#pup').onclick=()=>mv(idx(),idx()-1);$('#pdn').onclick=()=>mv(idx(),idx()+1);
+$('#pmv').onclick=()=>{const t=+$('#pto').value;if(t>=1&&t<=doc.children.length)mv(idx(),t-1)};
+$('#pdel').onclick=()=>{if(doc.children.length<2)return say('آخری صفحہ حذف نہیں ہو سکتا۔');if(!confirm('کیا یہ صفحہ حذف کریں؟'))return;const i=idx(),d=current;io.unobserve(d);d.remove();go(Math.min(i,doc.children.length-1))};
+$('#pdup').onclick=async()=>{const d=current;await draw(d);const c=d.cloneNode(true);for(const k of['pdfPage','pdf','n','hasInk','pics','clean'])c[k]=d[k];c.done=Promise.resolve();const a=d.querySelectorAll('.line'),b=c.querySelectorAll('.line');a.forEach((e,i)=>{b[i].rect=e.rect});c.querySelectorAll('.pick').forEach(e=>e.remove());d.after(c);go(idx()+1)};
+let grab;addEventListener('scroll',()=>{clearTimeout(grab);grab=setTimeout(()=>{const e=document.elementFromPoint(innerWidth/2,innerHeight/2),d=e&&e.closest('.page');if(d&&d!==current){current=d;if(P.classList.contains('open'))refresh()}},120)},{passive:true});
+async function pdfOf(list,name){if(!list.length)return;const L=window.PDFLib||await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';t.onload=()=>ok(window.PDFLib);t.onerror=()=>no(Error('انٹرنیٹ چیک کریں'));document.head.append(t)});
+const out=await L.PDFDocument.create();del('.pick');let i=0;
+for(const d of list){say('PDF بن رہی ہے: '+(++i)+' / '+list.length);await draw(d);const c=await html2canvas(d,{scale:1.6,backgroundColor:'#fff',useCORS:true}),img=await out.embedJpg(c.toDataURL('image/jpeg',.88)),w=595,h=w*c.height/c.width,pg=out.addPage([w,h]);pg.drawImage(img,{x:0,y:0,width:w,height:h})}
+const f=new File([await out.save()],name,{type:'application/pdf'});save(f)}
+const run=fn=>async()=>{try{await fn()}catch(e){say('PDF نہیں بنی: '+(e.message||e))}};
+$('#pone').onclick=run(()=>pdfOf([current],'page-'+(idx()+1)+'.pdf'));
+$('#pall').onclick=run(()=>pdfOf([...doc.children],'document.pdf'));
+$('#prange').onclick=run(()=>{const a=Math.max(1,+$('#pa').value||1),b=Math.min(doc.children.length,+$('#pb').value||a);return pdfOf([...doc.children].slice(a-1,b),'pages-'+a+'-'+b+'.pdf')});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('#pall').click()}});
+new MutationObserver(()=>{if(P.classList.contains('open'))refresh()}).observe(doc,{childList:true});
+</script>
+</body>
+</html>
